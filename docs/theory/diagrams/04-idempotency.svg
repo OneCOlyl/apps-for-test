@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Клиент присылает запрос с ключом K. Уникальный индекс пропускает первый запрос и отвечает на повтор сохранённым результатом, деньги списываются один раз.">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .h { fill: #e6e9ef; font-size: 17px; }
+      .lbl { fill: #8a93a6; font-size: 14px; }
+      .box { fill: #1b202b; stroke: #343c4e; }
+      .gate { fill: #18202f; stroke: #5b8cff; }
+      .ok { fill: #16221d; stroke: #43c59e; }
+      .cell { fill: #e6e9ef; font-size: 15px; }
+    </style>
+    <marker id="i1" markerWidth="7" markerHeight="7" refX="6" refY="2.5" orient="auto">
+      <path d="M0,0 L6,2.5 L0,5 Z" fill="#8a93a6" />
+    </marker>
+    <marker id="i2" markerWidth="7" markerHeight="7" refX="6" refY="2.5" orient="auto">
+      <path d="M0,0 L6,2.5 L0,5 Z" fill="#43c59e" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="480" height="320" rx="12" fill="#141821" stroke="#2a3140" />
+
+  <g class="t">
+    <text x="24" y="30" class="h">Один ключ — одна операция</text>
+
+    <rect x="24" y="52" width="150" height="56" rx="7" class="box" />
+    <text x="36" y="76" class="cell">клиент</text>
+    <text x="36" y="96" class="lbl">ключ K, всегда тот же</text>
+
+    <line x1="178" y1="80" x2="216" y2="80" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#i1)" />
+    <text x="176" y="68" class="lbl">повтор</text>
+
+    <rect x="222" y="52" width="234" height="56" rx="7" class="gate" />
+    <text x="234" y="76" class="cell">UNIQUE (idempotency_key)</text>
+    <text x="234" y="96" class="lbl">пропускает только первый</text>
+
+    <line x1="300" y1="112" x2="150" y2="168" stroke="#43c59e" stroke-width="1.6" marker-end="url(#i2)" />
+    <line x1="378" y1="112" x2="348" y2="168" stroke="#43c59e" stroke-width="1.6" marker-end="url(#i2)" />
+
+    <rect x="24" y="174" width="200" height="60" rx="7" class="ok" />
+    <text x="36" y="198" class="cell" fill="#43c59e">первый запрос</text>
+    <text x="36" y="220" class="lbl">201, деньги списаны</text>
+
+    <rect x="256" y="174" width="200" height="60" rx="7" class="ok" />
+    <text x="268" y="198" class="cell" fill="#43c59e">повтор</text>
+    <text x="268" y="220" class="lbl">200, тот же перевод</text>
+
+    <rect x="24" y="252" width="432" height="30" rx="7" fill="#16221d" stroke="#43c59e" />
+    <text x="38" y="272" class="cell" fill="#43c59e">Итог: списание ровно одно</text>
+
+    <text x="24" y="304" class="lbl">SELECT перед INSERT не спасает: между ними пролезет дубль.</text>
+  </g>
+</svg>

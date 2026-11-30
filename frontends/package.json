@@ -1,0 +1,26 @@
+{
+  "name": "hl-lab-frontends",
+  "private": true,
+  "workspaces": [
+    "core",
+    "lab-vanilla",
+    "lab-react",
+    "lab-vue",
+    "lab-svelte",
+    "lab-solid",
+    "lab-angular",
+    "console"
+  ],
+  "scripts": {
+    "build": "npm run build -w core && npm run build --workspaces --if-present && npm run theory",
+    "theory": "node theory/build.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "e2e": "node e2e/check.mjs"
+  },
+  "devDependencies": {
+    "marked": "^18.3.0",
+    "puppeteer-core": "^25.17.0",
+    "typescript": "~6.0.0",
+    "vite": "^8.3.8"
+  }
+}

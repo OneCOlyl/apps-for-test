@@ -1,0 +1,203 @@
+name: hl-lab
+
+x-service-defaults: &svc
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+  environment: &svc-env
+    PORT: "8080"
+    DB_POOL_SIZE: ${DB_POOL_SIZE:-32}
+  # Каждое TCP-соединение = файловый дескриптор. Docker по умолчанию даёт soft-лимит 1024:
+  # Go/Node/JVM сами поднимают его до hard, а Rust — нет → после ~1000 соединений accept() = EMFILE.
+  # См. docs/theory/07-os-limits.md
+  ulimits:
+    nofile: { soft: 65535, hard: 65535 }
+  # Одинаковые лимиты для честного сравнения языков. Меняй через .env.
+  deploy:
+    resources:
+      limits:
+        cpus: ${SVC_CPUS:-2}
+        memory: ${SVC_MEMORY:-1g}
+
+services:
+  # ---------- Хранилище ----------
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    command:
+      - postgres
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-500}
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-1GB}
+      - -c
+      - synchronous_commit=${PG_SYNC_COMMIT:-on}
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - log_lock_waits=on
+      - -c
+      - deadlock_timeout=200ms
+    volumes:
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    ports: ["5432:5432"]
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d payments_rust"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          cpus: ${PG_CPUS:-4}
+          memory: ${PG_MEMORY:-4g}
+
+  # ---------- Реализации сервиса (по профилю на язык) ----------
+  payments-go:
+    <<: *svc
+    profiles: [go, all]
+    build: ./backends/payments-go
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgres://lab:lab@postgres:5432/payments_go
+
+  payments-node:
+    <<: *svc
+    profiles: [node, all]
+    build: ./backends/payments-node
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgres://lab:lab@postgres:5432/payments_node
+      # Число процессов node:cluster. 1 = один event loop.
+      WORKERS: ${NODE_WORKERS:-2}
+
+  payments-java:
+    <<: *svc
+    profiles: [java, all]
+    build: ./backends/payments-java
+    environment:
+      <<: *svc-env
+      DATABASE_URL: jdbc:postgresql://postgres:5432/payments_java?user=lab&password=lab
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75 -XX:+UseZGC
+
+  payments-rust:
+    <<: *svc
+    profiles: [rust, all]
+    build: ./backends/payments-rust
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgres://lab:lab@postgres:5432/payments_rust
+
+  # ---------- Балансировщик: /go/ /node/ /java/ /rust/ ----------
+  gateway:
+    image: nginx:1-alpine
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports: ["${GATEWAY_PORT:-18088}:8080"]
+    restart: unless-stopped
+
+  # ---------- Поддержка фронтендов ----------
+  # WebSocket-генератор потока событий для Frontend Lab (сценарий «Live feed»).
+  lab-feed:
+    build: ./backends/lab-feed
+    restart: unless-stopped
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }
+
+  # HTTP API пульта: запускает k6, хранит историю прогонов, сеет БД.
+  lab-runner:
+    build: ./backends/lab-runner
+    restart: unless-stopped
+    environment:
+      SCRIPTS_DIR: /scripts
+      DATA_DIR: /data
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(95),p(99),max
+    volumes:
+      - ./loadtest/k6:/scripts:ro
+      - runner-data:/data
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources:
+        limits:
+          cpus: ${K6_CPUS:-4}
+
+  # Все фронтенды (хаб + теория + Frontend Lab x6 + Console) за одним nginx. API проксируется, CORS не нужен.
+  frontend:
+    build:
+      context: .
+      dockerfile: frontends/Dockerfile
+    ports: ["${FRONTEND_PORT:-18090}:80"]
+    restart: unless-stopped
+
+  # ---------- Наблюдаемость ----------
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver   # сюда k6 пишет свои метрики
+      - --enable-feature=native-histograms
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/lab.json
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    environment:
+      DATA_SOURCE_NAME: postgresql://lab:lab@postgres:5432/lab?sslmode=disable
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  # CPU/память каждого контейнера — главный способ сравнить языки по ресурсам.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    privileged: true
+    command: ["--docker_only=true", "--housekeeping_interval=2s", "--store_container_labels=true"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices: ["/dev/kmsg"]
+    restart: unless-stopped
+
+  # ---------- Генератор нагрузки (запуск: make load ...) ----------
+  k6:
+    image: grafana/k6:latest
+    profiles: [tools]
+    volumes:
+      - ./loadtest/k6:/scripts:ro
+    environment:
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(95),p(99),max
+    deploy:
+      resources:
+        limits:
+          cpus: ${K6_CPUS:-4}
+
+volumes:
+  pgdata:
+  runner-data:

@@ -1,0 +1,17 @@
+{
+  "name": "@lab/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Общий фреймворк-независимый слой Frontend Lab: данные, WS-клиент, виртуальное окно, HUD, воркеры",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsc -p . --watch"
+  }
+}

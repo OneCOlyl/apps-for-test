@@ -1,0 +1,5 @@
+{
+  "/api": { "target": "http://localhost:18090" },
+  "/runner": { "target": "http://localhost:18090" },
+  "/feed": { "target": "http://localhost:18090", "ws": true }
+}

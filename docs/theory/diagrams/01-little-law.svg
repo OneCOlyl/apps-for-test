@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="График: пока есть запас мощности, p99 ровный; у колена насыщения он начинает расти, а в перегрузке взлетает в секунды.">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .h { fill: #e6e9ef; font-size: 17px; }
+      .lbl { fill: #8a93a6; font-size: 14px; }
+      .zone { font-size: 15px; }
+      .axis { stroke: #3a4358; stroke-width: 1.2; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="480" height="300" rx="12" fill="#141821" stroke="#2a3140" />
+
+  <g class="t">
+    <text x="24" y="30" class="h">Что делает нагрузка с p99</text>
+
+    <line x1="52" y1="250" x2="452" y2="250" class="axis" />
+    <line x1="52" y1="250" x2="52" y2="60" class="axis" />
+    <text x="414" y="274" class="lbl">RPS →</text>
+    <text x="24" y="56" class="lbl">p99</text>
+
+    <path d="M56,236 L210,233 C258,231 280,222 300,196 C322,166 336,112 386,68"
+          fill="none" stroke="#5b8cff" stroke-width="3" />
+    <circle cx="300" cy="196" r="5" fill="#e0a458" />
+
+    <text x="84" y="150" class="zone" fill="#8a93a6">запас:</text>
+    <text x="84" y="170" class="zone" fill="#8a93a6">ответ ровный</text>
+    <text x="286" y="222" class="zone" fill="#e0a458">колено</text>
+    <text x="238" y="96" class="zone" fill="#e06c75">перегрузка:</text>
+    <text x="238" y="116" class="zone" fill="#e06c75">секунды</text>
+
+    <text x="24" y="292" class="lbl">RPS почти не меняется, а ждать приходится всё дольше.</text>
+  </g>
+</svg>

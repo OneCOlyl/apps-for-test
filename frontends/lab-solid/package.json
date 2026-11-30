@@ -1,0 +1,17 @@
+{
+  "name": "lab-solid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lab/core": "*",
+    "solid-js": "^1.9.19"
+  },
+  "devDependencies": {
+    "vite-plugin-solid": "^2.11.16"
+  }
+}

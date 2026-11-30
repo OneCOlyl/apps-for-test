@@ -1,0 +1,9 @@
+.git
+.idea
+.serena
+.env
+**/node_modules
+**/dist
+**/.angular
+backends/**/target
+**/*.log

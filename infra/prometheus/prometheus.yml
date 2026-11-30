@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  # dns_sd находит ВСЕ реплики сервиса (при --scale) и скрейпит каждую отдельно.
+  - job_name: payments
+    dns_sd_configs:
+      - names: [payments-go]
+        type: A
+        port: 8080
+      - names: [payments-node]
+        type: A
+        port: 8080
+      - names: [payments-java]
+        type: A
+        port: 8080
+      - names: [payments-rust]
+        type: A
+        port: 8080
+    relabel_configs:
+      - source_labels: [__meta_dns_name]
+        regex: payments-(.*)
+        target_label: lang
+
+  - job_name: lab-feed
+    static_configs:
+      - targets: [lab-feed:8080]
+
+  - job_name: postgres
+    static_configs:
+      - targets: [postgres-exporter:9187]
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: [cadvisor:8080]
+    metric_relabel_configs:
+      # оставляем только контейнеры проекта
+      - source_labels: [container_label_com_docker_compose_project]
+        regex: hl-lab
+        action: keep

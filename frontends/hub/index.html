@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>High-Load Lab</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #0f1218; color: #e6e9ef; font: 15px/1.5 system-ui, sans-serif; }
+      main { max-width: 960px; margin: 0 auto; padding: 32px 16px; }
+      h1 { margin: 0 0 4px; }
+      p.sub { color: #8a93a6; margin: 0 0 28px; }
+      h2 { font-size: 15px; color: #8a93a6; text-transform: uppercase; letter-spacing: 0.06em; margin: 28px 0 10px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+      a.card { display: block; padding: 14px 16px; background: #171b24; border: 1px solid #262c3a; border-radius: 8px; color: inherit; text-decoration: none; }
+      a.card:hover { border-color: #5b8cff; }
+      a.card b { display: block; font-size: 16px; }
+      a.card span { color: #8a93a6; font-size: 13px; }
+      a.card.wide { grid-column: span 2; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>High-Load Lab</h1>
+      <p class="sub">Учебный полигон: бэкенд на 4 языках, фронтенд на 6 стеках, нагрузка, метрики, теория.</p>
+
+      <h2>Пульт</h2>
+      <div class="grid">
+        <a class="card wide" href="/console/"><b>Console</b><span>Angular + Taiga UI · запуск сценариев k6, история прогонов, клиент платёжки</span></a>
+        <a class="card" id="grafana" href="http://localhost:3000"><b>Grafana</b><span>метрики бэкенда</span></a>
+        <a class="card" id="prom" href="http://localhost:9090"><b>Prometheus</b><span>сырые метрики</span></a>
+      </div>
+
+      <h2>Теория</h2>
+      <div class="grid">
+        <a class="card wide" href="/theory/"><b>Теория высоких нагрузок</b><span>7 модулей: latency и перцентили, пулы, гонки и deadlock, идемпотентность, масштабирование, рантаймы, лимиты ОС — с экспериментами и вопросами</span></a>
+      </div>
+
+      <h2>Frontend Lab — одни и те же сценарии на разных стеках</h2>
+      <div class="grid">
+        <a class="card" href="/vanilla/"><b>Vanilla JS</b><span>эталон: прямой DOM</span></a>
+        <a class="card" href="/angular/"><b>Angular</b><span>signals, zoneless, OnPush</span></a>
+        <a class="card" href="/react/"><b>React</b><span>auto-batching, memo</span></a>
+        <a class="card" href="/vue/"><b>Vue</b><span>Proxy-реактивность, scheduler</span></a>
+        <a class="card" href="/svelte/"><b>Svelte</b><span>runes, компилятор</span></a>
+        <a class="card" href="/solid/"><b>Solid</b><span>fine-grained signals</span></a>
+      </div>
+    </main>
+    <script>
+      // Grafana/Prometheus доступны на том же хосте, другие порты.
+      for (const [id, port] of [['grafana', 3000], ['prom', 9090]]) {
+        document.getElementById(id).href = `${location.protocol}//${location.hostname}:${port}`;
+      }
+    </script>
+  </body>
+</html>
