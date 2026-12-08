@@ -12,6 +12,7 @@ RUN npm run build
 RUN mkdir -p /out && cp -r hub/. /out/ \
  && cp -r theory/dist /out/theory \
  && cp -r code/dist /out/code \
+ && cp -r guide/dist /out/guide \
  && for d in lab-*; do if [ -d "$d/dist" ]; then cp -r "$d/dist" "/out/${d#lab-}"; fi; done \
  && if [ -d console/dist ]; then cp -r console/dist /out/console; fi
 

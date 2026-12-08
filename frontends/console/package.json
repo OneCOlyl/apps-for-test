@@ -3,9 +3,11 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "icons": "node -e \"const p=require('path'),fs=require('fs');fs.rmSync('.taiga-icons',{recursive:true,force:true});fs.cpSync(p.join(p.dirname(require.resolve('@taiga-ui/icons/package.json')),'src'),'.taiga-icons',{recursive:true})\"",
+    "dev": "npm run icons && ng serve",
+    "start": "npm run icons && ng serve",
+    "build": "npm run icons && ng build",
+    "watch": "npm run icons && ng build --watch --configuration development"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -16,6 +18,12 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@taiga-ui/addon-table": "^5.36.0",
+    "@taiga-ui/cdk": "^5.36.0",
+    "@taiga-ui/core": "^5.36.0",
+    "@taiga-ui/icons": "^5.36.0",
+    "@taiga-ui/kit": "^5.36.0",
+    "@taiga-ui/styles": "^5.36.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -12,9 +12,10 @@
     "console"
   ],
   "scripts": {
-    "build": "npm run build -w core && npm run build --workspaces --if-present && npm run theory && npm run code",
+    "build": "npm run build -w core && npm run build --workspaces --if-present && npm run theory && npm run code && npm run guide",
     "theory": "node theory/build.mjs",
     "code": "node code/build.mjs",
+    "guide": "node guide/build.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "e2e": "node e2e/check.mjs"
   },

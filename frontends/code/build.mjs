@@ -138,6 +138,7 @@ function renderDoc(md, resolve, files) {
     const p = path.posix.normalize(path.posix.join(docDir, target)).replace(/\/$/, '');
     if (/^docs\/theory\/\d.*\.md$/.test(p)) return `/theory/${path.posix.basename(p, '.md')}.html${hash && `#${hash}`}`;
     if (p === 'docs/theory') return '/theory/';
+    if (p === 'docs/GUIDE.md') return `/guide/${hash && `#${hash}`}`;
     if (files.has(p)) return fileUrl(p);
     return dirUrl(p);
   };
@@ -274,6 +275,7 @@ const page = ({ title, body, tree, active, nav, scripts = '', cls = '' }) => `<!
       <a href="${BASE}" class="${nav === 'doc' ? 'on' : ''}"><span>Документация по коду</span></a>
       <a href="${dirUrl('')}" class="${nav === 'src' ? 'on' : ''}"><span>Все файлы</span></a>
       <div class="label">Полигон</div>
+      <a class="plain" href="/guide/">Гайд</a>
       <a class="plain" href="/theory/">Теория</a>
       <a class="plain" href="/console/">Console</a>
       <a class="plain" href="/">Лаборатории</a>

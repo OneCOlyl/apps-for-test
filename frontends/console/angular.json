@@ -49,9 +49,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": ".taiga-icons",
+                "output": "assets/taiga-ui/icons"
               }
             ],
             "styles": [
+              "@taiga-ui/styles/taiga-ui-theme.css",
+              "@taiga-ui/styles/taiga-ui-fonts.css",
               "src/styles.css"
             ],
             "outputPath": {
@@ -65,8 +72,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1MB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -94,7 +101,11 @@
               "buildTarget": "console:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 5107,
+            "proxyConfig": "proxy.conf.json"
+          }
         }
       }
     }

@@ -50,8 +50,10 @@ make web                   # хаб + теория + код + лаборатор
 open http://localhost:3000 # Grafana → дашборд High-Load Lab
 ```
 
-`make help` — список всех команд. Устройство кода и обоснование решений — в [docs/CODE.md](docs/CODE.md),
-в браузере — http://localhost:18090/code/ (документация + все исходники с подсветкой).
+`make help` — список всех команд. **Как пользоваться приложениями** (Console, Grafana, теория, код,
+Frontend Lab) — в гайде со скриншотами: [docs/GUIDE.md](docs/GUIDE.md), в браузере — http://localhost:18090/guide/.
+Устройство кода и обоснование решений — в [docs/CODE.md](docs/CODE.md), в браузере — http://localhost:18090/code/
+(документация + все исходники с подсветкой).
 
 ## Тестовое поле
 
@@ -103,9 +105,10 @@ compose.yaml              вся система
 Makefile                  точка входа
 contracts/                OpenAPI-контракт
 backends/payments-*/      реализации
-frontends/                хаб, сайт теории, Frontend Lab (6 фреймворков), Console
+frontends/                хаб, Console, сайты теории, кода и гайда, Frontend Lab (6 фреймворков)
 infra/                    postgres, nginx, prometheus, grafana
 loadtest/k6/              сценарии нагрузки
+docs/GUIDE.md, docs/guide/ гайд по приложениям и его скриншоты
 docs/theory/              учебные модули
 scripts/gen-dashboard.py  генератор Grafana-дашборда
 docs/CODE.md              документация по коду: как устроено и почему так

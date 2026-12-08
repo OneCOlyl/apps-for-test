@@ -1,1 +1,194 @@
-/* You can add global styles to this file, and also import other style files */
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.top h1 {
+  margin: 0;
+  font: var(--tui-typography-heading-h4);
+}
+
+.links {
+  display: flex;
+  gap: 1rem;
+}
+
+.impls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card {
+  display: block;
+  padding: 1.25rem;
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-neutral-1);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card h2 {
+  margin: 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+.label {
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+  margin-bottom: -0.5rem;
+}
+
+.hint {
+  margin: 0;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.run-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.metrics > div {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-neutral-1);
+}
+
+.metrics dt {
+  font: var(--tui-typography-body-xs);
+  color: var(--tui-text-secondary);
+}
+
+.metrics dd {
+  margin: 0;
+  font: var(--tui-typography-body-l);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bad {
+  color: var(--tui-text-negative);
+}
+
+.good {
+  color: var(--tui-text-positive);
+}
+
+.log {
+  margin: 0;
+  height: 28rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-base);
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* k6 печатает таблицы итогов: перенос строк их ломает, поэтому горизонтальная прокрутка. */
+  white-space: pre;
+}
+
+.offline code,
+.hint code {
+  font-family: ui-monospace, monospace;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.history {
+  width: 100%;
+}
+
+.history tbody tr {
+  cursor: pointer;
+}
+
+.history tbody tr:hover td {
+  background: var(--tui-background-neutral-1-hover);
+}
+
+.history tr.selected td {
+  background: var(--tui-background-neutral-2);
+}
+
+.history td {
+  white-space: nowrap;
+}
+
+.history td.params {
+  white-space: normal;
+}
+
+.history .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.history .params {
+  font: var(--tui-typography-body-xs);
+  color: var(--tui-text-secondary);
+}
+
+.history .params span + span::before {
+  content: ' · ';
+}

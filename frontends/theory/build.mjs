@@ -69,6 +69,7 @@ const navHtml = (chapters, activeSlug) => `
         )
         .join('\n      ')}
       <div class="label">Полигон</div>
+      <a class="plain" href="/guide/">Гайд</a>
       <a class="plain" href="/code/">Код</a>
       <a class="plain" href="/console/">Console</a>
       <a class="plain" href="/">Лаборатории</a>
