@@ -53,7 +53,12 @@
             ],
             "styles": [
               "src/styles.css"
-            ]
+            ],
+            "outputPath": {
+              "base": "dist",
+              "browser": ""
+            },
+            "baseHref": "/console/"
           },
           "configurations": {
             "production": {

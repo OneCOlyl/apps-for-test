@@ -22,8 +22,28 @@ K6 = $(DC) run --rm -e BASE_URL=$(BASE_URL) -e ACCOUNTS=$(N) -e RUN_ID=$$(date +
      $(foreach v,RATE DURATION READ_RATIO MAX_RATE STEP MAX_VUS HOT VUS DUP KEYS,$(if $($(v)),-e $(v)=$($(v)))) \
      k6 run -o experimental-prometheus-rw --tag impl=$(IMPL)
 
-.PHONY: help up infra web down clean build scale seed stats psql logs ps \
+.DEFAULT_GOAL := help
+.PHONY: help start up infra web down clean build scale seed stats psql logs ps \
         smoke load stress spike race idempotency bench urls
+
+# Всё сразу. --profile all добавляет 4 реализации к сервисам без профиля (БД, gateway, мониторинг,
+# фронтенд, lab-feed, lab-runner); k6 (profile tools) не трогаем. --wait — пока Postgres не станет healthy,
+# а остальные — running. Сеем только пустые БД: повторный `make start` не стирает данные экспериментов.
+start: ## ВСЁ одной командой: БД, 4 сервиса, gateway, мониторинг, веб; пустые БД засеиваются (N=100000)
+	$(DC) --profile all up -d --build --wait --wait-timeout 300
+	@for i in $(IMPLS); do \
+	  n=$$($(DC) exec -T postgres psql -U lab -d payments_$$i -tAc "SELECT count(*) FROM accounts"); \
+	  if [ "$$n" = 0 ]; then $(MAKE) --no-print-directory seed IMPL=$$i N=$(N); \
+	  else echo "payments_$$i: $$n счетов — seed пропущен (заново: make seed IMPL=$$i)"; fi; \
+	done
+	@# JVM стартует секунды: ждём /health каждой реализации изнутри сети (на хосте нужен только docker).
+	@for i in $(IMPLS); do \
+	  ok=; for t in $$(seq 120); do \
+	    if $(DC) exec -T gateway wget -qO- http://payments-$$i:8080/health >/dev/null 2>&1; then ok=1; break; fi; sleep 1; \
+	  done; \
+	  if [ -n "$$ok" ]; then echo "payments-$$i: ok"; else echo "payments-$$i: не отвечает — make logs IMPL=$$i"; exit 1; fi; \
+	done
+	@$(MAKE) --no-print-directory urls
 
 help: ## Список команд
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'

@@ -32,16 +32,26 @@
 
 Нужны только Docker и make. Локальные Go/Node/Java/Rust не требуются: всё собирается в контейнерах.
 
+Всё сразу — одной командой:
+
+```bash
+make start                 # БД + 4 сервиса + gateway + мониторинг + веб; пустые БД засеиваются (N=100000)
+make down                  # остановить (данные сохраняются)
+```
+
+По шагам:
+
 ```bash
 make up IMPL=go            # инфраструктура + сервис на Go (или node|java|rust|all)
 make seed IMPL=go N=1000000  # миллион счетов за пару секунд
 make smoke IMPL=go         # проверка контракта
 make load IMPL=go RATE=5000 DURATION=1m
-make web                   # хаб + теория + лаборатории → http://localhost:18090/theory/
+make web                   # хаб + теория + код + лаборатории → http://localhost:18090
 open http://localhost:3000 # Grafana → дашборд High-Load Lab
 ```
 
-`make help` — список всех команд.
+`make help` — список всех команд. Устройство кода и обоснование решений — в [docs/CODE.md](docs/CODE.md),
+в браузере — http://localhost:18090/code/ (документация + все исходники с подсветкой).
 
 ## Тестовое поле
 
@@ -93,11 +103,12 @@ compose.yaml              вся система
 Makefile                  точка входа
 contracts/                OpenAPI-контракт
 backends/payments-*/      реализации
-frontends/                (будущие UI)
+frontends/                хаб, сайт теории, Frontend Lab (6 фреймворков), Console
 infra/                    postgres, nginx, prometheus, grafana
 loadtest/k6/              сценарии нагрузки
 docs/theory/              учебные модули
 scripts/gen-dashboard.py  генератор Grafana-дашборда
+docs/CODE.md              документация по коду: как устроено и почему так
 ```
 
 Чтобы добавить новый язык: реализуй контракт, отдай метрики `http_requests_total{route,status}`,
